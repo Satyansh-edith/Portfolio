@@ -803,7 +803,7 @@ section {
 .gh-cell[data-level="4"] {
   background: var(--gh-l4);
 }
-.gh-cell:hover::after {
+.gh-cell[data-tooltip]:hover::after {
   content: attr(data-tooltip);
   position: absolute;
   bottom: calc(100% + 5px);
