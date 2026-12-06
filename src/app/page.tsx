@@ -104,16 +104,12 @@ function GithubGraph() {
       try {
         const data = await getContributionDays();
         const today = new Date().toISOString().slice(0, 10);
-        const start = new Date(today);
-        start.setUTCDate(1);
-        start.setUTCMonth(start.getUTCMonth() - 3);
-        const first = start.toISOString().slice(0, 10);
-        const recent: Day[] = data.filter((d: Day) => d.date >= first && d.date <= today);
-        recent.sort((a, b) => a.date.localeCompare(b.date));
+        const recent = data.filter(day => day.date <= today).sort((a, b) => a.date.localeCompare(b.date));
+        const firstDay = Date.parse(recent[0]?.date ?? "");
         if (!recent.length || recent.some((day, i) =>
           !Number.isInteger(day.count) || day.count < 0 || !Number.isInteger(day.level) ||
           day.level < 0 || day.level > 4 ||
-          Date.parse(day.date) !== start.getTime() + i * 86400000
+          Date.parse(day.date) !== firstDay + i * 86400000
         )) throw new Error();
         if (!controller.signal.aborted) {
           setDays(recent);
@@ -143,6 +139,7 @@ function GithubGraph() {
     weeks[index] ??= Array(7).fill(null);
     weeks[index][(i + offset) % 7] = day;
   });
+  weeks.reverse();
   const monthHeaders: { text: string; colSpan: number }[] = [];
   for (const week of weeks) {
     const first = week.find((day): day is Day => day !== null)!;
@@ -205,7 +202,7 @@ function GithubGraph() {
       <div style={{ minHeight: "1.75em", fontSize: "12px" }}>{detail}</div>
       {error && <div className="gh-msg">{error} Showing last available counts.</div>}
       <div className="gh-footer-row">
-        <div className="gh-contrib-label">{total} contributions · last 4 months</div>
+        <div className="gh-contrib-label">{total} contributions · last year</div>
         <div className="gh-legend">Less<div className="gh-legend-cell" style={{ background: "var(--gh-empty)" }} /><div className="gh-legend-cell" style={{ background: "var(--gh-l1)" }} /><div className="gh-legend-cell" style={{ background: "var(--gh-l2)" }} /><div className="gh-legend-cell" style={{ background: "var(--gh-l3)" }} /><div className="gh-legend-cell" style={{ background: "var(--gh-l4)" }} />More</div>
       </div>
     </div>
