@@ -529,21 +529,42 @@ const openingScript = `(() => {
 })();`;
 
 export default function Home() {
-  const [isMuted, setIsMuted] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const musicButtonRef = useRef<HTMLButtonElement | null>(null);
+  const needsFirstInteraction = useRef(true);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     audio.volume = 0.65;
-    audio.muted = isMuted;
-    if (!isMuted) {
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {});
-      }
+
+    function startOnInteraction(event: Event) {
+      if (!needsFirstInteraction.current || !audio || !audio.paused) return;
+      if (event.target instanceof Node && musicButtonRef.current?.contains(event.target)) return;
+      if (event instanceof KeyboardEvent && (event.repeat || event.metaKey || event.ctrlKey || event.altKey)) return;
+      void audio.play().catch(() => setIsPlaying(!audio.paused));
     }
-  }, [isMuted]);
+
+    document.addEventListener("click", startOnInteraction, true);
+    document.addEventListener("keydown", startOnInteraction, true);
+    setIsPlaying(!audio.paused);
+    return () => {
+      document.removeEventListener("click", startOnInteraction, true);
+      document.removeEventListener("keydown", startOnInteraction, true);
+    };
+  }, []);
+
+  function toggleMusic() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    needsFirstInteraction.current = false;
+    if (audio.paused) {
+      void audio.play().catch(() => setIsPlaying(!audio.paused));
+    } else {
+      audio.pause();
+    }
+  }
 
   // Mouse glow follower
   // Mouse glow removed (no cursor-following highlight)
@@ -582,9 +603,27 @@ export default function Home() {
         src="/pubg_ringtone.mp3"
         loop
         autoPlay
-        muted={isMuted}
+        preload="auto"
+        onPlaying={() => {
+          needsFirstInteraction.current = false;
+          setIsPlaying(true);
+        }}
+        onPause={() => setIsPlaying(false)}
+        onError={() => setIsPlaying(false)}
         aria-hidden="true"
       />
+      <motion.button
+        ref={musicButtonRef}
+        type="button"
+        className={`mute-button ${isPlaying ? "unmuted" : "muted"}`}
+        onClick={toggleMusic}
+        aria-label={isPlaying ? "Pause background music" : "Play background music"}
+        whileHover={{ scale: 1.15 }}
+        whileTap={{ scale: 0.9 }}
+        style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 10002, background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '50%', width: '44px', height: '44px', cursor: 'pointer', fontSize: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      >
+        {isPlaying ? "🔊" : "🔇"}
+      </motion.button>
       {/* mouse glow element removed */}
 
       {/* NAV */}
@@ -782,17 +821,6 @@ export default function Home() {
       </section>
 
       <footer>
-        <motion.button
-          type="button"
-          className={`mute-button ${isMuted ? "muted" : "unmuted"}`}
-          onClick={() => setIsMuted((prev) => !prev)}
-          aria-label={isMuted ? "Unmute background music" : "Mute background music"}
-          whileHover={{ scale: 1.15 }}
-          whileTap={{ scale: 0.9 }}
-          style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999, background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '50%', width: '44px', height: '44px', cursor: 'pointer', fontSize: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-        >
-          {isMuted ? "🔇" : "🔊"}
-        </motion.button>
         <span>© 2025 Satyansh Dubey. Built with intent.</span>
         <span>Kolkata, India · <a href="mailto:dubeysatyansh4@gmail.com">dubeysatyansh4@gmail.com</a></span>
       </footer>
