@@ -1086,42 +1086,8 @@ footer a:hover {
   mask-image: linear-gradient(#0000, #0000), conic-gradient(from calc((var(--start) - var(--spread)) * 1deg), #00000000 0deg, #fff, #00000000 calc(var(--spread) * 2deg));
 }
 
-/* Orbital dawn and portfolio entry */
-html:has(.entry-dialog[open]) { overflow: hidden; }
-.entry-dialog {
-  position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
-  width: 100%; height: 100%; max-width: none; max-height: none;
-  color: #fff4eb; background: #100b1c; overflow: auto;
-}
-.entry-dialog[open] { display: block; }
-.entry-dialog::backdrop { background: #100b1c; }
-.entry-content {
-  position: absolute;
-  left: var(--entry-left, max(3rem, calc((100% - 1100px) / 2 + 3rem)));
-  top: var(--entry-top, 24%);
-  padding-bottom: 1rem;
-  text-align: left;
-}
-.entry-content .hero-name { margin: 0; }
-@media (max-width: 768px) {
-  .entry-content { left: var(--entry-left, 1.4rem); }
-}
-.entry-button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 1rem;
-  min-height: 48px; margin-top: clamp(1.6rem, 5vh, 3.5rem); padding: .8rem 1.55rem;
-  border: 1px solid #ffdbcd; border-radius: 999px; color: #241220;
-  background: linear-gradient(110deg, #fff1d4, #ffd0c4 55%, #e4c8f5);
-  box-shadow: 0 4px 30px #e995b34a; line-height: 1.15;
-  font-family: inherit; font-size: 1rem; font-weight: 650; cursor: pointer;
-}
-.entry-button:disabled { visibility: hidden; }
-.entry-button:focus-visible { outline: 2px solid #fff3d7; outline-offset: 5px; }
-.entry-button:hover { box-shadow: 0 4px 40px #e995b380; }
-.orbital-dawn {
-  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-  background: radial-gradient(ellipse at 70% 65%, #412346, #130c23 45%, #080610 86%);
-}
-.orbital-stars { width: 100%; height: 100%; fill: #f4dcff; }
+/* Orbital dawn — the foreground title is the homepage heading throughout. */
+.orbital-dawn { display: none; }
 .orbital-type { display: inline-block; }
 .orbital-name { font-family: Syne, "Plus Jakarta Sans", sans-serif; letter-spacing: -.065em; }
 .orbital-ink {
@@ -1132,10 +1098,12 @@ html:has(.entry-dialog[open]) { overflow: hidden; }
   color: transparent;
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .entry-button:enabled { animation: entry-arrive .32s ease-out both; }
-  .entry-button, .entry-button span { transition: transform .2s ease, box-shadow .2s ease; }
-  .entry-button:hover span { transform: translateX(4px); }
-  .entry-button:active span { transform: translateX(1px); }
+  [data-orbital-opening] .orbital-dawn {
+    display: block; position: fixed; inset: 0; z-index: 10000; overflow: hidden; pointer-events: none;
+    background: radial-gradient(ellipse at 70% 65%, #412346, #130c23 45%, #080610 86%);
+    animation: orbit-depart 3.35s both;
+  }
+  .orbital-stars { width: 100%; height: 100%; fill: #f4dcff; }
   .orbital-dawn::before, .orbital-dawn::after {
     content: "";
     position: absolute;
@@ -1172,12 +1140,13 @@ html:has(.entry-dialog[open]) { overflow: hidden; }
     background: radial-gradient(ellipse, #fff 0%, #fff4cf 3%, #ffca9e 9%, #ff8daf98 23%, transparent 66%);
     mix-blend-mode: screen; animation: orbit-sun 3.35s ease-out both;
   }
-  .entry-dialog[open] .orbital-name {
+  [data-orbital-opening] .orbital-name {
+    position: relative; z-index: 10001;
     animation: orbit-title 3.25s cubic-bezier(.22,.8,.23,1) both;
   }
-  .entry-dialog[open] .orbital-ink { background-image: linear-gradient(108deg, #fff1e6 9%, #e5c8fa 30%, #ffaec8 43%, #fff3cb 51%, #f7ecfc 74%); animation: orbit-ink 3.25s ease-out both; }
+  [data-orbital-opening] .orbital-ink { background-image: linear-gradient(108deg, #fff1e6 9%, #e5c8fa 30%, #ffaec8 43%, #fff3cb 51%, #f7ecfc 74%); animation: orbit-ink 3.25s ease-out both; }
 }
-@keyframes entry-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes orbit-depart { 0%, 65% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 @keyframes orbit-curtain { from { opacity: .12; transform: translateY(7%) rotate(-16deg); } to { opacity: 1; transform: translateY(-4%) rotate(-9deg); } }
 @keyframes orbit-sun { from { opacity: 0; transform: translate(-65%, 27%) scale(.5); } 40% { opacity: 1; } to { opacity: .6; transform: translate(17%, 0) scale(1.25); } }
 @keyframes orbit-title {

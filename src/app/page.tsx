@@ -519,79 +519,35 @@ function OrbitalDawn() {
   );
 }
 
-// Open before first paint on a full load. Without JavaScript the portfolio remains accessible.
+// Start the intro before the initial frame on each full page load. The static homepage also works without JS.
 const openingScript = `(() => {
-  const dialog = document.currentScript?.previousElementSibling;
-  if (dialog instanceof HTMLDialogElement && !dialog.open) {
-    dialog.showModal();
-    dialog.dataset.started = String(performance.now());
-  }
+  const root = document.currentScript?.parentElement;
+  if (!root || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  if (location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'reload') return;
+  root.setAttribute('data-orbital-opening', '');
+  setTimeout(() => root.removeAttribute('data-orbital-opening'), 3450);
 })();`;
 
 export default function Home() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [entryReady, setEntryReady] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const introRef = useRef<HTMLDialogElement | null>(null);
-  const enterRef = useRef<HTMLButtonElement | null>(null);
-  const headingRef = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
-    const dialog = introRef.current;
-    if (!dialog) return;
-    if (!dialog.open) dialog.showModal();
-    const hero = headingRef.current?.parentElement;
-    const heading = headingRef.current;
-    const syncTitlePosition = () => {
-      if (!heading || !hero || !dialog.open) return;
-      // Use the hero's document position so reloading a scrolled page still shows the intro.
-      const rect = heading.getBoundingClientRect();
-      const heroTop = hero.getBoundingClientRect().top + window.scrollY;
-      dialog.style.setProperty("--entry-left", rect.left + "px");
-      dialog.style.setProperty("--entry-top", heroTop + heading.offsetTop + "px");
-    };
-    syncTitlePosition();
-    const observer = new ResizeObserver(syncTitlePosition);
-    if (hero && heading) {
-      observer.observe(hero);
-      for (const child of hero.children) observer.observe(child);
-    }
-    window.addEventListener("resize", syncTitlePosition);
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const started = Number(dialog.dataset.started ?? performance.now());
-    const delay = reducedMotion ? 0 : Math.max(0, started + 3350 - performance.now());
-    const timer = window.setTimeout(() => setEntryReady(true), delay);
-    return () => {
-      window.clearTimeout(timer);
-      observer.disconnect();
-      window.removeEventListener("resize", syncTitlePosition);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (entryReady) enterRef.current?.focus({ preventScroll: true });
-  }, [entryReady]);
-
-  function enterPortfolio() {
-    if (!entryReady || !introRef.current?.open) return;
-    const audio = audioRef.current;
-    if (audio) {
-      audio.volume = 0.65;
-      void audio.play().catch(() => setIsPlaying(!audio.paused));
-    }
-    introRef.current.close();
-    headingRef.current?.focus({ preventScroll: true });
-  }
-
-  function toggleMusic() {
     const audio = audioRef.current;
     if (!audio) return;
-    if (audio.paused) {
-      void audio.play().catch(() => setIsPlaying(!audio.paused));
-    } else {
-      audio.pause();
+    audio.volume = 0.65;
+    const events = ["pointerup", "click", "keydown"] as const;
+    function start() {
+      if (audio?.paused) void audio.play().catch(() => {});
     }
-  }
+    function cleanup() {
+      for (const event of events) document.removeEventListener(event, start, true);
+      audio?.removeEventListener("playing", cleanup);
+    }
+    for (const event of events) document.addEventListener(event, start, true);
+    audio.addEventListener("playing", cleanup);
+    start();
+    return cleanup;
+  }, []);
 
   // Mouse glow follower
   // Mouse glow removed (no cursor-following highlight)
@@ -622,50 +578,10 @@ export default function Home() {
 
   return (
     <main suppressHydrationWarning>
-      <dialog
-        ref={introRef}
-        className="entry-dialog"
-        aria-labelledby="entry-title"
-        suppressHydrationWarning
-        onCancel={(event) => event.preventDefault()}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && event.target !== enterRef.current) {
-            event.preventDefault();
-            enterPortfolio();
-          }
-        }}
-      >
-        <OrbitalDawn />
-        <div className="entry-content">
-          <h2 id="entry-title" className="hero-name orbital-name"><AuroraText>Satyansh</AuroraText><br /><AuroraText>Dubey</AuroraText></h2>
-          <button ref={enterRef} type="button" className="entry-button" disabled={!entryReady} onClick={enterPortfolio}>
-            Enter to start <span aria-hidden="true">→</span>
-          </button>
-        </div>
-      </dialog>
       <script dangerouslySetInnerHTML={{ __html: openingScript }} />
+      <OrbitalDawn />
       <AnimatedShaderBackground />
-      <audio
-        ref={audioRef}
-        src="/pubg_ringtone.mp3"
-        loop
-        preload="auto"
-        onPlaying={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
-        onError={() => setIsPlaying(false)}
-        aria-hidden="true"
-      />
-      <motion.button
-        type="button"
-        className={`mute-button ${isPlaying ? "unmuted" : "muted"}`}
-        onClick={toggleMusic}
-        aria-label={isPlaying ? "Pause background music" : "Play background music"}
-        whileHover={{ scale: 1.15 }}
-        whileTap={{ scale: 0.9 }}
-        style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 10002, background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '50%', width: '44px', height: '44px', cursor: 'pointer', fontSize: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-      >
-        {isPlaying ? "🔊" : "🔇"}
-      </motion.button>
+      <audio ref={audioRef} src="/pubg_ringtone.mp3" autoPlay loop preload="auto" aria-hidden="true" />
       {/* mouse glow element removed */}
 
       {/* NAV */}
@@ -685,7 +601,7 @@ export default function Home() {
       {/* HERO */}
       <div className="hero">
         <motion.p className="hero-tag" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>Full-Stack Developer &amp; Hackathon Builder</motion.p>
-        <h1 ref={headingRef} tabIndex={-1} className="hero-name orbital-name"><AuroraText>Satyansh</AuroraText><br /><AuroraText>Dubey</AuroraText></h1>
+        <h1 className="hero-name orbital-name"><AuroraText>Satyansh</AuroraText><br /><AuroraText>Dubey</AuroraText></h1>
         <motion.p className="hero-desc" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.4 }}>Architecting AI-integrated systems, secure authentication flows, and scalable backend infrastructure — from prototype to production.</motion.p>
         <motion.div className="hero-ctas" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6 }}>
           <a className="btn-primary" href="mailto:dubeysatyansh4@gmail.com" aria-label="Let's connect">Let's connect
