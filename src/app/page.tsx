@@ -476,6 +476,61 @@ const itemVariants = {
 const marqueeItems = ["React 19", "Next.js 16", "FastAPI", "TypeScript", "Python", "MongoDB", "Docker", "AWS", "Tailwind CSS v4", "JWT Auth", "SQLAlchemy ORM", "AI / ML", "REST APIs", "System Design"];
 
 /* ══════════════════════ PAGE ══════════════════════ */
+/*
+MIT License
+
+Copyright (c) Magic UI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+// AuroraText adapted from Magic UI's MIT-licensed Aurora Text component.
+function AuroraText({ children }: { children: React.ReactNode }) {
+  return <span className="orbital-type"><span className="sr-only">{children}</span><span aria-hidden="true" className="orbital-ink">{children}</span></span>;
+}
+
+function OrbitalDawn() {
+  return (
+    <div className="orbital-dawn" aria-hidden="true">
+      <svg className="orbital-stars" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+        {Array.from({ length: 140 }, (_, i) => (
+          <circle key={i} cx={(i * 619 + i * i * 17) % 997} cy={(i * 271 + i * i * 7) % 599}
+            r={i % 9 === 0 ? 1.2 : 0.65} opacity={0.22 + (i % 7) * 0.1} />
+        ))}
+      </svg>
+      <div className="orbital-curtain" />
+      <div className="orbital-planet"><div className="orbital-sunrise" /></div>
+    </div>
+  );
+}
+
+// Set the first-visit flag before the initial frame. The static homepage also works without JS.
+const openingScript = `(() => {
+  const root = document.currentScript?.parentElement;
+  if (!root || location.hash || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  try {
+    if (sessionStorage.getItem('portfolio-orbital-dawn')) return;
+    sessionStorage.setItem('portfolio-orbital-dawn', '1');
+  } catch {}
+  root.setAttribute('data-orbital-opening', '');
+  setTimeout(() => root.removeAttribute('data-orbital-opening'), 2450);
+})();`;
+
 export default function Home() {
   const [isMuted, setIsMuted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -521,7 +576,9 @@ export default function Home() {
   }, []);
 
   return (
-    <main>
+    <main suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: openingScript }} />
+      <OrbitalDawn />
       <AnimatedShaderBackground />
       <audio
         ref={audioRef}
@@ -550,7 +607,7 @@ export default function Home() {
       {/* HERO */}
       <div className="hero">
         <motion.p className="hero-tag" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>Full-Stack Developer &amp; Hackathon Builder</motion.p>
-        <motion.h1 className="hero-name" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }}>Satyansh<br /><em>Dubey</em></motion.h1>
+        <h1 className="hero-name orbital-name"><AuroraText>Satyansh</AuroraText><br /><AuroraText>Dubey</AuroraText></h1>
         <motion.p className="hero-desc" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.4 }}>Architecting AI-integrated systems, secure authentication flows, and scalable backend infrastructure — from prototype to production.</motion.p>
         <motion.div className="hero-ctas" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6 }}>
           <a className="btn-primary" href="mailto:dubeysatyansh4@gmail.com" aria-label="Let's connect">Let's connect

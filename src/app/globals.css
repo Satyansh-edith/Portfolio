@@ -1086,54 +1086,51 @@ footer a:hover {
   mask-image: linear-gradient(#0000, #0000), conic-gradient(from calc((var(--start) - var(--spread)) * 1deg), #00000000 0deg, #fff, #00000000 calc(var(--spread) * 2deg));
 }
 
-/* Opening signature. Both layers finish hidden even before React hydrates. */
+/* Orbital dawn — the foreground title is the homepage heading throughout. */
+.orbital-dawn { display: none; }
+.orbital-type { display: inline-block; }
+.orbital-name { font-family: Syne, "Plus Jakarta Sans", sans-serif; letter-spacing: -.065em; }
+.orbital-ink {
+  background: linear-gradient(108deg, #edf4fa 8%, #fafefd 30%, #79e9dc 42%, #e0ffcb 48%, #f2f5ed 58%, #c8d7df 84%);
+  background-size: 230% 100%;
+  background-position: 0% 50%;
+  background-clip: text;
+  color: transparent;
+}
 @media screen and (prefers-reduced-motion: no-preference) {
-  main:has(> nav .nav-logo)::before,
-  main:has(> nav .nav-logo)::after {
-    position: fixed;
-    pointer-events: none;
-    animation-fill-mode: both;
+  [data-orbital-opening] .orbital-dawn {
+    display: block; position: fixed; inset: 0; z-index: 10000; overflow: hidden; pointer-events: none;
+    background: radial-gradient(ellipse at 70% 65%, #133046, #040b1a 45%, #02040a 86%);
+    animation: orbit-depart 2.35s both;
   }
-
-  main:has(> nav .nav-logo)::before {
-    content: "";
-    inset: 0;
-    z-index: 10000;
-    background:
-      radial-gradient(ellipse 78% 28% at 8% 78%, transparent 68%, #9af4d03b 72%, #77cbfa18 76%, transparent 85%),
-      radial-gradient(ellipse 94% 39% at 89% 18%, transparent 60%, #7cbef74d 66%, #70e8c626 71%, transparent 85%),
-      radial-gradient(ellipse at 50% 52%, #14282c, #070c12 58%, #06080a);
-    background-size: 120% 120%;
-    animation-name: sd-aurora;
-    animation-duration: 2.25s;
+  .orbital-stars { width: 100%; height: 100%; fill: #c8e5fa; }
+  .orbital-curtain {
+    position: absolute; inset: -15% -25% 10%; transform: rotate(-13deg);
+    background: radial-gradient(ellipse 58% 27% at 55% 80%, transparent 46%, #50e2d679 63%, #3686df46 77%, transparent 100%);
+    filter: blur(12px); animation: orbit-curtain 2.35s ease-out both;
   }
-
-  main:has(> nav .nav-logo)::after {
-    content: "SD." / "";
-    top: 50%;
-    left: 50%;
-    z-index: 10001;
-    padding: .08em .12em .1em 0;
-    font: italic 400 clamp(7rem, 20vmin, 13rem)/1 "Instrument Serif", Georgia, serif;
-    letter-spacing: -.095em;
-    color: transparent;
-    background: linear-gradient(112deg, #7ea89c 8%, #edf6ed 27%, #91aeb3 43%, #fff 49%, #c8f060 60%, #a2daca 76%);
-    background-size: 220% 100%;
-    background-clip: text;
-    animation-name: sd-signature;
-    animation-duration: 2.25s;
+  .orbital-planet {
+    position: absolute; width: 184%; height: 92%; top: 69%; left: -39%; border-radius: 50%; transform: rotate(-11deg);
+    background: radial-gradient(ellipse at 65% -8%, #477483 0%, #102835 13%, #040b16 35%, #02050a 66%);
+    box-shadow: 0 -1px 1px #f1ffff, 0 -4px 7px #69e2ff, 0 -12px 30px #177eda, 0 -22px 75px #1a69b15c;
   }
+  .orbital-sunrise {
+    position: absolute; inset: -15% 15% 85% 43%; border-radius: 50%;
+    background: radial-gradient(ellipse, #fff 0%, #ebffe9 3%, #90ffda 9%, #51d8f184 23%, transparent 66%);
+    mix-blend-mode: screen; animation: orbit-sun 2.35s ease-out both;
+  }
+  [data-orbital-opening] .orbital-name {
+    position: relative; z-index: 10001;
+    animation: orbit-title 2.25s cubic-bezier(.22,.8,.23,1) both;
+  }
+  [data-orbital-opening] .orbital-ink { animation: orbit-ink 2.25s ease-out both; }
 }
-
-@keyframes sd-aurora {
-  from { background-position: 0 0; opacity: 1; }
-  72% { opacity: 1; }
-  to { background-position: 90% 78%; opacity: 0; visibility: hidden; }
+@keyframes orbit-depart { 0%, 65% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes orbit-curtain { from { opacity: .12; transform: translateY(7%) rotate(-16deg); } to { opacity: 1; transform: translateY(-4%) rotate(-9deg); } }
+@keyframes orbit-sun { from { opacity: 0; transform: translate(-65%, 27%) scale(.5); } 40% { opacity: 1; } to { opacity: .6; transform: translate(17%, 0) scale(1.25); } }
+@keyframes orbit-title {
+  0%, 16% { opacity: 0; transform: translate(min(14vw, 180px), 7vh) scale(.9); clip-path: inset(-12% 100% -12% -5%); }
+  52% { opacity: 1; clip-path: inset(-12% -5%); }
+  100% { opacity: 1; transform: none; clip-path: inset(-12% -5%); }
 }
-
-@keyframes sd-signature {
-  from { clip-path: inset(0 100% 0 0); transform: translate(-50%, -43%) scale(.94); background-position: 100% 0; }
-  38% { clip-path: inset(0); transform: translate(-50%, -50%) scale(1); }
-  70% { opacity: 1; filter: blur(0); }
-  to { clip-path: inset(0); transform: translate(-50%, -51%) scale(1.08); background-position: 0 0; opacity: 0; filter: blur(3px); visibility: hidden; }
-}
+@keyframes orbit-ink { from { background-position: 100% 50%; } to { background-position: 0% 50%; } }
