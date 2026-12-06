@@ -1100,30 +1100,51 @@ footer a:hover {
 @media screen and (prefers-reduced-motion: no-preference) {
   [data-orbital-opening] .orbital-dawn {
     display: block; position: fixed; inset: 0; z-index: 10000; overflow: hidden; pointer-events: none;
-    background: radial-gradient(ellipse at 70% 65%, #133046, #040b1a 45%, #02040a 86%);
+    background: radial-gradient(ellipse at 70% 65%, #412346, #130c23 45%, #080610 86%);
     animation: orbit-depart 2.35s both;
   }
-  .orbital-stars { width: 100%; height: 100%; fill: #c8e5fa; }
+  .orbital-stars { width: 100%; height: 100%; fill: #f4dcff; }
+  .orbital-dawn::before, .orbital-dawn::after {
+    content: "";
+    position: absolute;
+    left: var(--launch-x);
+    top: var(--launch-y);
+    width: clamp(60px, 10vw, 155px);
+    height: 2px;
+    border-radius: 100%;
+    transform-origin: right center;
+    background: linear-gradient(90deg, transparent, var(--trail) 62%, #fff5df 96%, white);
+    filter: drop-shadow(0 0 4px var(--trail));
+    animation: orbit-meteor var(--flight) cubic-bezier(.3,.05,.65,1) var(--launch-delay) both;
+  }
+  .orbital-dawn::before {
+    --launch-x: 3%; --launch-y: 12%; --trail: #ffb8ac;
+    --flight: .86s; --launch-delay: .12s;
+  }
+  .orbital-dawn::after {
+    --launch-x: 49%; --launch-y: 7%; --trail: #d1b4ff;
+    --flight: .76s; --launch-delay: .82s;
+  }
   .orbital-curtain {
     position: absolute; inset: -15% -25% 10%; transform: rotate(-13deg);
-    background: radial-gradient(ellipse 58% 27% at 55% 80%, transparent 46%, #50e2d679 63%, #3686df46 77%, transparent 100%);
+    background: radial-gradient(ellipse 58% 27% at 55% 80%, transparent 46%, #ef92cb79 63%, #aa69fd56 77%, transparent 100%);
     filter: blur(12px); animation: orbit-curtain 2.35s ease-out both;
   }
   .orbital-planet {
     position: absolute; width: 184%; height: 92%; top: 69%; left: -39%; border-radius: 50%; transform: rotate(-11deg);
-    background: radial-gradient(ellipse at 65% -8%, #477483 0%, #102835 13%, #040b16 35%, #02050a 66%);
-    box-shadow: 0 -1px 1px #f1ffff, 0 -4px 7px #69e2ff, 0 -12px 30px #177eda, 0 -22px 75px #1a69b15c;
+    background: radial-gradient(ellipse at 65% -8%, #89506d 0%, #372039 13%, #170f22 35%, #090610 66%);
+    box-shadow: 0 -1px 1px #fff4dc, 0 -4px 7px #ffc2ae, 0 -12px 30px #ca5eae, 0 -22px 75px #964be368;
   }
   .orbital-sunrise {
     position: absolute; inset: -15% 15% 85% 43%; border-radius: 50%;
-    background: radial-gradient(ellipse, #fff 0%, #ebffe9 3%, #90ffda 9%, #51d8f184 23%, transparent 66%);
+    background: radial-gradient(ellipse, #fff 0%, #fff4cf 3%, #ffca9e 9%, #ff8daf98 23%, transparent 66%);
     mix-blend-mode: screen; animation: orbit-sun 2.35s ease-out both;
   }
   [data-orbital-opening] .orbital-name {
     position: relative; z-index: 10001;
     animation: orbit-title 2.25s cubic-bezier(.22,.8,.23,1) both;
   }
-  [data-orbital-opening] .orbital-ink { animation: orbit-ink 2.25s ease-out both; }
+  [data-orbital-opening] .orbital-ink { background-image: linear-gradient(108deg, #fff1e6 9%, #e5c8fa 30%, #ffaec8 43%, #fff3cb 51%, #f7ecfc 74%); animation: orbit-ink 2.25s ease-out both; }
 }
 @keyframes orbit-depart { 0%, 65% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 @keyframes orbit-curtain { from { opacity: .12; transform: translateY(7%) rotate(-16deg); } to { opacity: 1; transform: translateY(-4%) rotate(-9deg); } }
@@ -1134,3 +1155,10 @@ footer a:hover {
   100% { opacity: 1; transform: none; clip-path: inset(-12% -5%); }
 }
 @keyframes orbit-ink { from { background-position: 100% 50%; } to { background-position: 0% 50%; } }
+
+@keyframes orbit-meteor {
+  0% { opacity: 0; transform: rotate(21deg) translateX(0) scaleX(.18); }
+  18% { opacity: .95; }
+  72% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(21deg) translateX(36vw) scaleX(1); }
+}
