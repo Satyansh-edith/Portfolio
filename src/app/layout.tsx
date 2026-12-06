@@ -3,6 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://satyanshdubey.vercel.app"),
+  verification: { google: "jgr3f07ZeuIU4FnjE-c6N3ixywN-2jNQ7YYGZg6vRdM" },
   alternates: { canonical: "/" },
   title: "Satyansh Dubey | Full-Stack Developer",
   description:
