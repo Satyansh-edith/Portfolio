@@ -1093,11 +1093,18 @@ html:has(.entry-dialog[open]) { overflow: hidden; }
   width: 100%; height: 100%; max-width: none; max-height: none;
   color: #fff4eb; background: #100b1c; overflow: auto;
 }
-.entry-dialog[open] { display: grid; place-items: center; }
+.entry-dialog[open] { display: block; }
 .entry-dialog::backdrop { background: #100b1c; }
-.entry-content { position: relative; padding: 1.5rem; text-align: center; }
-.entry-content h2 {
-  margin: 0; font-size: clamp(3.5rem, min(10vw, 17vh), 9rem); line-height: .94; font-weight: 800;
+.entry-content {
+  position: absolute;
+  left: var(--entry-left, max(3rem, calc((100% - 1100px) / 2 + 3rem)));
+  top: var(--entry-top, 24%);
+  padding-bottom: 1rem;
+  text-align: left;
+}
+.entry-content .hero-name { margin: 0; }
+@media (max-width: 768px) {
+  .entry-content { left: var(--entry-left, 1.4rem); }
 }
 .entry-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 1rem;

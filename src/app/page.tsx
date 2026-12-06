@@ -540,11 +540,32 @@ export default function Home() {
     const dialog = introRef.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
+    const hero = headingRef.current?.parentElement;
+    const heading = headingRef.current;
+    const syncTitlePosition = () => {
+      if (!heading || !hero || !dialog.open) return;
+      // Use the hero's document position so reloading a scrolled page still shows the intro.
+      const rect = heading.getBoundingClientRect();
+      const heroTop = hero.getBoundingClientRect().top + window.scrollY;
+      dialog.style.setProperty("--entry-left", rect.left + "px");
+      dialog.style.setProperty("--entry-top", heroTop + heading.offsetTop + "px");
+    };
+    syncTitlePosition();
+    const observer = new ResizeObserver(syncTitlePosition);
+    if (hero && heading) {
+      observer.observe(hero);
+      for (const child of hero.children) observer.observe(child);
+    }
+    window.addEventListener("resize", syncTitlePosition);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const started = Number(dialog.dataset.started ?? performance.now());
     const delay = reducedMotion ? 0 : Math.max(0, started + 3350 - performance.now());
     const timer = window.setTimeout(() => setEntryReady(true), delay);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+      window.removeEventListener("resize", syncTitlePosition);
+    };
   }, []);
 
   useEffect(() => {
@@ -616,7 +637,7 @@ export default function Home() {
       >
         <OrbitalDawn />
         <div className="entry-content">
-          <h2 id="entry-title" className="orbital-name"><AuroraText>Satyansh</AuroraText><br /><AuroraText>Dubey</AuroraText></h2>
+          <h2 id="entry-title" className="hero-name orbital-name"><AuroraText>Satyansh</AuroraText><br /><AuroraText>Dubey</AuroraText></h2>
           <button ref={enterRef} type="button" className="entry-button" disabled={!entryReady} onClick={enterPortfolio}>
             Enter to start <span aria-hidden="true">→</span>
           </button>
