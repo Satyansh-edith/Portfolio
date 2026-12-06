@@ -519,16 +519,13 @@ function OrbitalDawn() {
   );
 }
 
-// Set the first-visit flag before the initial frame. The static homepage also works without JS.
+// Start the intro before the initial frame on each full page load. The static homepage also works without JS.
 const openingScript = `(() => {
   const root = document.currentScript?.parentElement;
-  if (!root || location.hash || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-  try {
-    if (sessionStorage.getItem('portfolio-orbital-dawn')) return;
-    sessionStorage.setItem('portfolio-orbital-dawn', '1');
-  } catch {}
+  if (!root || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  if (location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'reload') return;
   root.setAttribute('data-orbital-opening', '');
-  setTimeout(() => root.removeAttribute('data-orbital-opening'), 2450);
+  setTimeout(() => root.removeAttribute('data-orbital-opening'), 3450);
 })();`;
 
 export default function Home() {
