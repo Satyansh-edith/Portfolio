@@ -519,53 +519,52 @@ function OrbitalDawn() {
   );
 }
 
-// Start the intro before the initial frame on each full page load. The static homepage also works without JS.
+// Open before first paint on a full load. Without JavaScript the portfolio remains accessible.
 const openingScript = `(() => {
-  const root = document.currentScript?.parentElement;
-  if (!root || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-  if (location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'reload') return;
-  root.setAttribute('data-orbital-opening', '');
-  setTimeout(() => root.removeAttribute('data-orbital-opening'), 3450);
+  const dialog = document.currentScript?.previousElementSibling;
+  if (dialog instanceof HTMLDialogElement && !dialog.open) {
+    dialog.showModal();
+    dialog.dataset.started = String(performance.now());
+  }
 })();`;
 
 export default function Home() {
   const [isPlaying, setIsPlaying] = useState(false);
+  const [entryReady, setEntryReady] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const musicButtonRef = useRef<HTMLButtonElement | null>(null);
-  const needsFirstInteraction = useRef(true);
+  const introRef = useRef<HTMLDialogElement | null>(null);
+  const enterRef = useRef<HTMLButtonElement | null>(null);
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.volume = 0.65;
-
-    function tryPlayback() {
-      if (audio && needsFirstInteraction.current && audio.paused) {
-        void audio.play().catch(() => setIsPlaying(!audio.paused));
-      }
-    }
-
-    function startOnInteraction(event: Event) {
-      if (event.target instanceof Node && musicButtonRef.current?.contains(event.target)) return;
-      if (event instanceof KeyboardEvent && (event.repeat || event.metaKey || event.ctrlKey || event.altKey)) return;
-      tryPlayback();
-    }
-
-    const events = ["pointerup", "click", "keydown"] as const;
-    for (const event of events) document.addEventListener(event, startOnInteraction, true);
-    setIsPlaying(!audio.paused);
-    tryPlayback();
-    const retry = window.setTimeout(tryPlayback, 500);
-    return () => {
-      window.clearTimeout(retry);
-      for (const event of events) document.removeEventListener(event, startOnInteraction, true);
-    };
+    const dialog = introRef.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const started = Number(dialog.dataset.started ?? performance.now());
+    const delay = reducedMotion ? 0 : Math.max(0, started + 3350 - performance.now());
+    const timer = window.setTimeout(() => setEntryReady(true), delay);
+    return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (entryReady) enterRef.current?.focus({ preventScroll: true });
+  }, [entryReady]);
+
+  function enterPortfolio() {
+    if (!entryReady || !introRef.current?.open) return;
+    const audio = audioRef.current;
+    if (audio) {
+      audio.volume = 0.65;
+      void audio.play().catch(() => setIsPlaying(!audio.paused));
+    }
+    introRef.current.close();
+    headingRef.current?.focus({ preventScroll: true });
+  }
 
   function toggleMusic() {
     const audio = audioRef.current;
     if (!audio) return;
-    needsFirstInteraction.current = false;
     if (audio.paused) {
       void audio.play().catch(() => setIsPlaying(!audio.paused));
     } else {
@@ -602,25 +601,40 @@ export default function Home() {
 
   return (
     <main suppressHydrationWarning>
+      <dialog
+        ref={introRef}
+        className="entry-dialog"
+        aria-labelledby="entry-title"
+        suppressHydrationWarning
+        onCancel={(event) => event.preventDefault()}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && event.target !== enterRef.current) {
+            event.preventDefault();
+            enterPortfolio();
+          }
+        }}
+      >
+        <OrbitalDawn />
+        <div className="entry-content">
+          <h2 id="entry-title" className="orbital-name"><AuroraText>Satyansh</AuroraText><br /><AuroraText>Dubey</AuroraText></h2>
+          <button ref={enterRef} type="button" className="entry-button" disabled={!entryReady} onClick={enterPortfolio}>
+            Enter to start <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </dialog>
       <script dangerouslySetInnerHTML={{ __html: openingScript }} />
-      <OrbitalDawn />
       <AnimatedShaderBackground />
       <audio
         ref={audioRef}
         src="/pubg_ringtone.mp3"
         loop
-        autoPlay
         preload="auto"
-        onPlaying={() => {
-          needsFirstInteraction.current = false;
-          setIsPlaying(true);
-        }}
+        onPlaying={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onError={() => setIsPlaying(false)}
         aria-hidden="true"
       />
       <motion.button
-        ref={musicButtonRef}
         type="button"
         className={`mute-button ${isPlaying ? "unmuted" : "muted"}`}
         onClick={toggleMusic}
@@ -650,7 +664,7 @@ export default function Home() {
       {/* HERO */}
       <div className="hero">
         <motion.p className="hero-tag" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>Full-Stack Developer &amp; Hackathon Builder</motion.p>
-        <h1 className="hero-name orbital-name"><AuroraText>Satyansh</AuroraText><br /><AuroraText>Dubey</AuroraText></h1>
+        <h1 ref={headingRef} tabIndex={-1} className="hero-name orbital-name"><AuroraText>Satyansh</AuroraText><br /><AuroraText>Dubey</AuroraText></h1>
         <motion.p className="hero-desc" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.4 }}>Architecting AI-integrated systems, secure authentication flows, and scalable backend infrastructure — from prototype to production.</motion.p>
         <motion.div className="hero-ctas" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6 }}>
           <a className="btn-primary" href="mailto:dubeysatyansh4@gmail.com" aria-label="Let's connect">Let's connect
