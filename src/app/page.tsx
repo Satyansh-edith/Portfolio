@@ -539,19 +539,26 @@ export default function Home() {
     if (!audio) return;
     audio.volume = 0.65;
 
-    function startOnInteraction(event: Event) {
-      if (!needsFirstInteraction.current || !audio || !audio.paused) return;
-      if (event.target instanceof Node && musicButtonRef.current?.contains(event.target)) return;
-      if (event instanceof KeyboardEvent && (event.repeat || event.metaKey || event.ctrlKey || event.altKey)) return;
-      void audio.play().catch(() => setIsPlaying(!audio.paused));
+    function tryPlayback() {
+      if (audio && needsFirstInteraction.current && audio.paused) {
+        void audio.play().catch(() => setIsPlaying(!audio.paused));
+      }
     }
 
-    document.addEventListener("click", startOnInteraction, true);
-    document.addEventListener("keydown", startOnInteraction, true);
+    function startOnInteraction(event: Event) {
+      if (event.target instanceof Node && musicButtonRef.current?.contains(event.target)) return;
+      if (event instanceof KeyboardEvent && (event.repeat || event.metaKey || event.ctrlKey || event.altKey)) return;
+      tryPlayback();
+    }
+
+    const events = ["pointerup", "click", "keydown"] as const;
+    for (const event of events) document.addEventListener(event, startOnInteraction, true);
     setIsPlaying(!audio.paused);
+    tryPlayback();
+    const retry = window.setTimeout(tryPlayback, 500);
     return () => {
-      document.removeEventListener("click", startOnInteraction, true);
-      document.removeEventListener("keydown", startOnInteraction, true);
+      window.clearTimeout(retry);
+      for (const event of events) document.removeEventListener(event, startOnInteraction, true);
     };
   }, []);
 
