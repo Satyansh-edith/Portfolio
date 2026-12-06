@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://satyanshdubey.vercel.app"),
+  alternates: { canonical: "/" },
   title: "Satyansh Dubey | Full-Stack Developer",
   description:
-    "Building AI-powered web applications, privacy-preserving systems, and scalable REST APIs. Kolkata, India.",
+    "Explore the projects of Satyansh Dubey, a full-stack developer in Kolkata and IT student at Heritage Institute of Technology, including his backend work on MAITRI.",
 };
 
 export default function RootLayout({
