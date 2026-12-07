@@ -43,6 +43,7 @@ interface Project {
   bg: string;
   primaryTag: string;
   previewLetter: string;
+  story?: string;
   github?: string;
   live?: string;
   image?: string;
@@ -59,7 +60,7 @@ function ProjectCard({ p }: { p: Project }) {
         <span className="proj-banner-letter">{p.previewLetter}</span>
       </div>
       <div className="proj-body">
-        <div className="proj-title">{p.title}</div>
+        <h3 className="proj-title">{p.title}</h3>
         <div className="proj-desc">{p.desc}</div>
         <div className="proj-tags-row">
           {p.tags.map((t) => (
@@ -68,6 +69,7 @@ function ProjectCard({ p }: { p: Project }) {
         </div>
         <div className="proj-footer">
           <div className="proj-links-left">
+            {p.story && <a className="proj-btn" href={p.story}>MAITRI case study</a>}
             {p.github && (
               <a className="proj-btn" href={p.github} target="_blank" rel="noopener">
                 <span className="proj-btn-icon">⤹</span> GitHub
@@ -79,7 +81,7 @@ function ProjectCard({ p }: { p: Project }) {
               </a>
             )}
           </div>
-          <a className="proj-square-btn" href={p.live || p.github} target="_blank" rel="noopener">
+          <a className="proj-square-btn" href={p.story || p.live || p.github} aria-label={p.title} target={p.story ? undefined : "_blank"} rel="noopener">
             <span className="proj-square-icon">↗</span>
           </a>
         </div>
@@ -242,7 +244,7 @@ const projects = [
     bg: "linear-gradient(135deg, #1b0a2e 0%, #0c051a 100%)",
     primaryTag: "REACT",
     previewLetter: "M",
-    github: "https://github.com/Satyansh-edith",
+    story: "/projects/maitri",
     image: "/maitri.jpg"
   },
   {
@@ -361,6 +363,13 @@ const portfolioUrl = "https://satyanshdubey.vercel.app/";
 const profileSchema = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
+  isPartOf: {
+    "@type": "WebSite",
+    "@id": portfolioUrl + "#website",
+    url: portfolioUrl,
+    name: "Satyansh Dubey",
+    alternateName: "Satyansh Dubey Portfolio",
+  },
   url: portfolioUrl,
   name: "Satyansh Dubey | Full-Stack Developer",
   mainEntity: {
@@ -428,6 +437,13 @@ export default function Home() {
 
   return (
     <main suppressHydrationWarning>
+      <noscript><style>{`
+        .hero-tag, .hero-desc, .hero-ctas, .socials-row, .about-grid, .projects-grid,
+        .skills-grid, .skill-group, .contact-wrap, #github [style*="opacity"] {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      `}</style></noscript>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profileSchema) }} />
       <script dangerouslySetInnerHTML={{ __html: openingScript }} />
       <OrbitalDawn />
