@@ -237,7 +237,7 @@ const projects = [
   {
     name: "MAITRI",
     title: "MAITRI — AI Mental Health Companion",
-    desc: "Fully offline AI mental health companion for astronauts & high-stress professionals. Voice input + real-time facial emotion recognition with personalised interventions.",
+    desc: "MAITRI is an offline AI wellbeing companion for astronauts. I built its FastAPI backend, which combines voice and facial-expression analysis and stores session history locally in SQLite. Our team reached the Smart India Hackathon 2025 finals.",
     tags: ["REACT", "PYTHON", "VOICE AI", "FACIAL RECOGNITION"],
     bg: "linear-gradient(135deg, #1b0a2e 0%, #0c051a 100%)",
     primaryTag: "REACT",
@@ -357,6 +357,27 @@ const openingScript = `(() => {
   setTimeout(() => root.removeAttribute('data-orbital-opening'), 3450);
 })();`;
 
+const portfolioUrl = "https://satyanshdubey.vercel.app/";
+const profileSchema = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: portfolioUrl,
+  name: "Satyansh Dubey | Full-Stack Developer",
+  mainEntity: {
+    "@type": "Person",
+    "@id": portfolioUrl + "#person",
+    name: "Satyansh Dubey",
+    url: portfolioUrl,
+    jobTitle: "Full-Stack Developer",
+    homeLocation: { "@type": "Place", name: "Kolkata, India" },
+    affiliation: { "@type": "CollegeOrUniversity", name: "Heritage Institute of Technology" },
+    sameAs: [
+      "https://github.com/Satyansh-edith",
+      "https://www.linkedin.com/in/satyansh-dubey-351714333/",
+    ],
+  },
+};
+
 export default function Home() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -407,6 +428,7 @@ export default function Home() {
 
   return (
     <main suppressHydrationWarning>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profileSchema) }} />
       <script dangerouslySetInnerHTML={{ __html: openingScript }} />
       <OrbitalDawn />
       <AnimatedShaderBackground />
